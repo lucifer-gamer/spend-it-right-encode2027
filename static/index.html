@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spend It Right — AI-Native Creator Campaign Planning Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 14.5L8 9.5L11.5 12.5L17 5.5" />
+            <path d="M13 5.5H17V9.5" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Spend It Right</div>
+          <div class="brand-meta">Live2.ai Campaign Allocation Workspace · Team LOSERS</div>
+        </div>
+      </div>
+
+      <nav class="view-switch" role="tablist" aria-label="Workspace mode">
+        <button id="tab-plan" class="view-tab active" role="tab" aria-selected="true" onclick="switchTab('plan')">
+          Operate: Allocation &amp; Co-Pilot
+        </button>
+        <button id="tab-validation" class="view-tab" role="tab" aria-selected="false" onclick="switchTab('validation')">
+          Holdout Proofs (4 Checks)
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <span class="telemetry-badge" title="Strict temporal cutoff: 15 Jan 2019 · All handles anonymized · Fees simulated">
+          <span class="status-dot"></span>
+          <span class="num">524</span> anonymized creators · <span class="num">41,016</span> real posts
+        </span>
+        <button id="btn-approve" class="btn-signoff" onclick="openApprovalModal()">
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16.5 5.5L8 14L3.5 9.5" />
+          </svg>
+          Executive sign-off brief
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace-shell">
+    <!-- GOAL-FIRST COMMAND BAR (Zero filter dropdowns; parsed constraints appear as inline editable tokens) -->
+    <section class="command-surface" aria-label="Campaign goal command bar">
+      <form id="brief-form" class="command-form" onsubmit="submitBrief(event)">
+        <div class="command-input-wrap">
+          <svg class="command-icon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="6" />
+            <path d="M13.5 13.5L17.5 17.5" />
+          </svg>
+          <input
+            id="brief-input"
+            type="text"
+            class="command-input"
+            value="We are launching a sunscreen for college students and we have ₹10 lakh."
+            placeholder="State campaign goal, audience, and budget in plain English..."
+            aria-label="State campaign goal, audience, and budget in plain English"
+            autocomplete="off"
+          />
+          <button type="submit" id="btn-build-plan" class="btn-command">
+            Solve spending plan
+          </button>
+        </div>
+      </form>
+
+      <!-- Inline Editable Parsed Constraint Tokens + Preset Briefs -->
+      <div class="tokens-bar">
+        <div id="parsed-tokens" class="parsed-tokens" aria-label="Parsed editable constraints"></div>
+        <div class="preset-group">
+          <span class="preset-label">Presets:</span>
+          <button type="button" class="btn-preset" onclick="loadSampleBrief('We are launching a sunscreen for college students and we have ₹10 lakh.')">
+            College sunscreen · ₹10L
+          </button>
+          <button type="button" class="btn-preset" onclick="loadSampleBrief('Launching an electrolyte hydration drink for gym, running and outdoor fitness athletes with ₹10 lakh.')">
+            Fitness hydration · ₹10L
+          </button>
+          <button type="button" class="btn-preset" onclick="loadSampleBrief('We are launching an AI note-taking laptop app for university students with ₹8 lakh.')">
+            Campus study app · ₹8L
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Budget Editor Popover (appears only when clicking Budget Token) -->
+      <form id="inline-budget-editor" class="inline-editor hidden" onsubmit="applyInlineBudget(event)">
+        <label for="inline-budget-input">Set campaign budget cap (₹):</label>
+        <input id="inline-budget-input" type="number" step="25000" min="50000" max="10000000" class="inline-num-input mono" />
+        <button type="submit" class="btn-inline-apply">Re-solve</button>
+        <button type="button" class="btn-inline-cancel" onclick="closeInlineBudget()">Cancel</button>
+      </form>
+
+      <!-- Decision-Flipping Clarifying Question (rendered ONLY when answer flips the optimal creator set) -->
+      <div id="hinge-banner" class="hinge-banner hidden" role="region" aria-label="Decision-flipping assumption check"></div>
+    </section>
+
+    <!-- VIEW 1: OPERATE MODE — ALLOCATION LEDGER & PUSHBACK RAIL -->
+    <div id="view-plan">
+      <!-- Instant Counterfactual Pushback Diff Banner -->
+      <section id="diff-banner" class="diff-banner hidden" role="status" aria-live="polite"></section>
+
+      <!-- Executive Commitment Summary Ticket -->
+      <section class="commitment-sheet" aria-label="Recommended allocation summary">
+        <div class="commitment-narrative">
+          <h1 id="decision-headline" class="commitment-title">Resolving optimal creator allocation...</h1>
+          <p id="decision-subcopy" class="commitment-copy"></p>
+        </div>
+
+        <div class="commitment-telemetry">
+          <div class="yield-primary">
+            <div class="yield-header">
+              <span class="telemetry-label">Expected verified engagements</span>
+              <span id="sum-efficiency" class="efficiency-tag mono">—</span>
+            </div>
+            <div class="yield-numbers">
+              <span id="sum-expected" class="yield-figure mono">—</span>
+              <span id="sum-range" class="yield-interval mono">80% conformal: —</span>
+            </div>
+            <div class="portfolio-band-wrap" title="Calibrated 80% portfolio interval [P10 – Expected – P90]">
+              <div class="portfolio-band-track">
+                <div class="portfolio-band-fill" id="port-band-fill"></div>
+                <div class="portfolio-band-dot" id="port-band-dot"></div>
+              </div>
+              <div class="portfolio-band-labels mono">
+                <span id="port-p10-lbl">P10</span>
+                <span>Conformal 80% range</span>
+                <span id="port-p90-lbl">P90</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="yield-secondary">
+            <div class="stat-cell">
+              <span class="telemetry-label">Committed spend <span class="sim-chip">Simulated</span></span>
+              <span id="sum-spend" class="stat-value mono">—</span>
+              <span id="sum-unalloc" class="stat-sub mono">—</span>
+            </div>
+            <div class="stat-cell">
+              <span class="telemetry-label">Auditor &amp; brand fit</span>
+              <span id="sum-trust" class="stat-value mono">—</span>
+              <span id="sum-cutoff" class="stat-sub">Cutoff: 15 Jan 2019</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="operate-grid">
+        <!-- LEFT: ALLOCATION LEDGER, LIVE SENSITIVITY & NOTABLE PASSES -->
+        <div class="ledger-col">
+          <!-- Topic Momentum Strip (Trend Scout) -->
+          <section class="sheet-block">
+            <div class="block-header">
+              <h2 class="block-title">8-week topic momentum forecast</h2>
+              <span class="block-note">Trend Scout pre-cutoff velocity + historical Q1 seasonality</span>
+            </div>
+            <div id="trend-grid" class="trend-strip"></div>
+          </section>
+
+          <!-- Backed Creators Allocation Ledger -->
+          <section class="sheet-block ledger-block">
+            <div class="block-header">
+              <div>
+                <h2 class="block-title">Recommended creator allocation ledger</h2>
+                <p class="block-sub">Select any row to open Stacked GBDT + Semantic SVD attributions and the 3-agent settlement debate</p>
+              </div>
+              <div class="track-legend">
+                <span class="leg-item"><span class="leg-tick"></span>Recent 5-post avg</span>
+                <span class="leg-item"><span class="leg-dot"></span>ML forecast</span>
+                <span class="leg-item"><span class="leg-band"></span>80% conformal [P10–P90]</span>
+              </div>
+            </div>
+
+            <div class="ledger-col-headers">
+              <span>Creator &amp; assigned format</span>
+              <span>Simulated spend</span>
+              <span>Forecast vs. recent 5-post baseline &amp; 80% interval</span>
+            </div>
+
+            <div id="backed-list" class="ledger-rows"></div>
+          </section>
+
+          <!-- Live ML Forecast Sensitivity Strip right in Operate Mode -->
+          <section class="sheet-block sensitivity-strip-block">
+            <div class="block-header">
+              <div>
+                <h2 class="block-title">Live ML forecast sensitivity stress-test</h2>
+                <p class="block-sub">Perturb Influencer Intel's predicted engagements on any backed creator to watch the knapsack solver re-allocate live</p>
+              </div>
+              <button type="button" class="btn-preset" onclick="resetOperateSensitivity()">Reset 1.00×</button>
+            </div>
+            <div class="operate-sens-row">
+              <select id="op-sens-creator" class="sens-select mono" aria-label="Select creator to perturb" onchange="runOperateSensitivity(false)"></select>
+              <div class="slider-cluster">
+                <span class="mono sens-bound">0.40×</span>
+                <input id="op-sens-slider" type="range" min="0.40" max="1.60" step="0.05" value="1.00" aria-label="ML forecast shock multiplier" oninput="updateOperateSensLabel()" onchange="runOperateSensitivity(true)" />
+                <span class="mono sens-bound">1.60×</span>
+                <span id="op-sens-mult" class="sens-readout mono">1.00×</span>
+              </div>
+            </div>
+            <div id="op-sens-outcome" class="op-sens-outcome">Drag the forecast shock slider below 0.65× to test automatic creator replacement when predicted ROI drops.</div>
+          </section>
+
+          <!-- Tempting Creators Passed On (Disagreements & High-Follower Traps) -->
+          <section class="sheet-block">
+            <div class="block-header">
+              <div>
+                <h2 class="block-title">Notable passes &amp; 3-agent vetoes</h2>
+                <p class="block-sub">High-reach or surging-topic accounts excluded by Campaign Auditor anomalies, ROI math, or concentration limits</p>
+              </div>
+            </div>
+            <div id="passes-list" class="passes-stack"></div>
+          </section>
+        </div>
+
+        <!-- RIGHT RAIL: FACT-LOCKED PUSHBACK CONSOLE & FALSIFIABILITY -->
+        <aside class="rail-col">
+          <section class="sheet-block pushback-block">
+            <div class="block-header">
+              <div>
+                <h2 class="block-title">Challenge or re-constrain this plan</h2>
+                <p class="block-sub">Ask why a creator was skipped, cut budget, or tighten risk. Every number is fact-locked.</p>
+              </div>
+            </div>
+
+            <div id="chat-log" class="dialogue-feed" aria-live="polite"></div>
+
+            <div id="quick-pushbacks" class="prompt-pills"></div>
+
+            <form id="pushback-form" class="pushback-bar" onsubmit="submitPushback(event)">
+              <input
+                id="pushback-input"
+                type="text"
+                class="pushback-field"
+                placeholder='e.g., "Why not Creator_A06?" or "Cut the budget to ₹6,00,000"'
+                aria-label="Ask a counterfactual question or change constraints"
+                autocomplete="off"
+              />
+              <button type="submit" id="btn-pushback" class="btn-apply">Apply</button>
+            </form>
+          </section>
+
+          <section class="sheet-block falsifier-block">
+            <h2 class="block-title">Trade-offs accepted in this allocation</h2>
+            <ul id="given-up-list" class="bullet-ledger"></ul>
+
+            <hr class="divider-rule" />
+
+            <h2 class="block-title">What could prove this plan wrong</h2>
+            <ul id="prove-wrong-list" class="bullet-ledger falsifier-list"></ul>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- VIEW 2: 4 MANDATORY HOLDOUT VALIDATION CHECKS -->
+    <div id="view-validation" class="hidden">
+      <section class="sheet-block">
+        <div class="block-header">
+          <div>
+            <h2 class="block-title">Dynamic plan sensitivity check (Page 6 rule)</h2>
+            <p class="block-sub">Perturb Influencer Intel's forecast on any creator to verify live knapsack re-optimization</p>
+          </div>
+          <button type="button" class="btn-preset" onclick="resetSensitivity()">Reset 1.00×</button>
+        </div>
+        <div class="operate-sens-row">
+          <select id="sens-creator" class="sens-select mono" aria-label="Target creator" onchange="runSensitivity()"></select>
+          <div class="slider-cluster">
+            <span class="mono sens-bound">0.40×</span>
+            <input id="sens-slider" type="range" min="0.40" max="1.60" step="0.05" value="1.00" aria-label="Forecast multiplier" oninput="runSensitivity()" onchange="runSensitivity()" />
+            <span class="mono sens-bound">1.60×</span>
+            <span id="sens-mult-label" class="sens-readout mono">1.00×</span>
+          </div>
+        </div>
+        <div id="sens-result" class="op-sens-outcome">Adjust the multiplier to verify live knapsack sensitivity to Influencer Intel predictions.</div>
+      </section>
+
+      <div id="validation-cards" class="val-two-col"></div>
+
+      <div class="charts-layout">
+        <figure class="sheet-block chart-frame">
+          <img src="/charts/check2_baselines.png" alt="Checks 1 and 2 holdout error comparison chart" />
+          <figcaption>Checks 1 &amp; 2: Strict temporal holdout error across 7,784 unseen future posts (&ge; 15 Jan 2019), including 87-feature Zero-Snapshot causal ablation.</figcaption>
+        </figure>
+        <figure class="sheet-block chart-frame">
+          <img src="/charts/check3_calibration.png" alt="Check 3 80% conformal interval empirical coverage chart" />
+          <figcaption>Check 3: Split-conformal calibration raises 80% interval holdout coverage from 75.60% (raw GBDT quantiles) to 79.52% across follower tiers.</figcaption>
+        </figure>
+        <figure class="sheet-block chart-frame span-all">
+          <img src="/charts/check4_portfolio_backtest.png" alt="Check 4 realized portfolio backtest chart" />
+          <figcaption>Check 4: Realized future engagements on ₹10,00,000 budget versus Most-Followed Creators and un-audited historical-average knapsack across 5 distinct briefs.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </main>
+
+  <!-- 1-Click Executive Sign-Off Brief Modal -->
+  <div id="approval-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-document">
+      <div class="modal-top">
+        <div>
+          <h2 id="modal-title" class="commitment-title">Executive Campaign Sign-Off Brief</h2>
+          <p class="block-sub">Fact-locked media authorization · Team LOSERS (Vaibhav Rastogi · Devam Burhan · Vipul Agarwal · Meenal Jain)</p>
+        </div>
+        <button type="button" class="btn-icon-close" onclick="closeApprovalModal()" aria-label="Close sign-off brief">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M5 5L15 15M15 5L5 15" />
+          </svg>
+        </button>
+      </div>
+      <div id="modal-body" class="modal-content"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-preset" onclick="copyBriefSummary()">Copy text memo</button>
+        <button type="button" class="btn-apply" onclick="downloadApprovedJson()">Export JSON spec</button>
+        <button type="button" class="btn-signoff" onclick="confirmSignOff()">Authorize spend</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

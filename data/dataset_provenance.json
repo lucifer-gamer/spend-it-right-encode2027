@@ -1,0 +1,27 @@
+{
+  "dataset_name": "Spend It Right Anonymized Instagram Creator Longitudinal Benchmark",
+  "upstream_source": "HuggingFace: ishanayal16/influencer_data (MIT License)",
+  "timestamp_derivation": "Exact UTC publication timestamps decoded from 64-bit Instagram Snowflake Media IDs ((id >> 23) + 1314220021721 ms)",
+  "privacy_compliance": "100% anonymized creator IDs (Creator_A01..); all @handles, URLs, and raw username substrings scrubbed prior to repository storage. Zero creators contacted.",
+  "snapshot_field_disclosure": "followers_snapshot, following_snapshot, and total_posts_snapshot were recorded at dataset crawl time (~May 2019). All rolling engagement statistics, topic histories, and post metadata are strictly causal pre-publish features.",
+  "planning_cutoff_today_utc": "2019-01-15 00:00:00",
+  "calibration_start_utc": "2018-11-01 00:00:00",
+  "num_creators": 524,
+  "num_posts": 41016,
+  "split_counts": {
+    "train": 26605,
+    "calibration": 6627,
+    "test": 7784
+  },
+  "topic_counts": {
+    "Beauty & Makeup Tutorials": 4564,
+    "General Lifestyle": 18052,
+    "Fitness & Outdoor Sports": 1566,
+    "Fashion & Streetwear": 4762,
+    "Campus & Youth Lifestyle": 2495,
+    "Food & Cafe Culture": 2084,
+    "Travel & Beach Sun": 3065,
+    "Tech, Gaming & Study Gear": 2332,
+    "Skincare & Sun Care": 2096
+  }
+}

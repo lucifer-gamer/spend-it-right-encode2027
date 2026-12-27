@@ -1,0 +1,803 @@
+{
+  "generated_at_utc": "2026-12-26 07:05:55 UTC",
+  "dataset_summary": {
+    "total_posts": 41016,
+    "supervised_causal_records": 39444,
+    "num_prepublish_features": 89,
+    "num_anonymized_creators": 524,
+    "train_posts": 25060,
+    "calibration_posts": 6600,
+    "test_posts": 7784,
+    "planning_cutoff_utc": "2019-01-15 00:00:00"
+  },
+  "check_1_temporal_split": {
+    "description": "Train strictly on <2018-11-01 (including TruncatedSVD caption semantic embedder), calibrate intervals on 2018-11-01..2019-01-14, test on >=2019-01-15.",
+    "snapshot_disclosure": "followers_snapshot and following_snapshot were recorded at crawl time (~May 2019). We report both the Full 89-Feature Stacked Ensemble and an 87-Feature Zero-Snapshot Causal Ablation using only timestamped prior post interactions and captions.",
+    "full_prepublish_model": {
+      "mae": 1262.9,
+      "medae": 176.4,
+      "log_mae": 0.3236,
+      "mdape_pct": 22.12,
+      "wape_pct": 35.71,
+      "log_r2": 0.9085,
+      "spearman_rho": 0.953
+    },
+    "causal_no_snapshot_ablation": {
+      "mae": 1262.2,
+      "medae": 176.5,
+      "log_mae": 0.3235,
+      "mdape_pct": 22.15,
+      "wape_pct": 35.69,
+      "log_r2": 0.9086,
+      "spearman_rho": 0.953
+    },
+    "trend_scout_out_of_sample": {
+      "spearman_rank_corr": -0.059,
+      "topics": {
+        "Skincare & Sun Care": {
+          "predicted_growth_pct": 7.4,
+          "realized_growth_pct": 6.1
+        },
+        "Beauty & Makeup Tutorials": {
+          "predicted_growth_pct": 10.4,
+          "realized_growth_pct": 1.6
+        },
+        "Campus & Youth Lifestyle": {
+          "predicted_growth_pct": 13.2,
+          "realized_growth_pct": -3.4
+        },
+        "Fitness & Outdoor Sports": {
+          "predicted_growth_pct": -6.7,
+          "realized_growth_pct": 14.2
+        },
+        "Travel & Beach Sun": {
+          "predicted_growth_pct": -6.7,
+          "realized_growth_pct": -9.2
+        },
+        "Fashion & Streetwear": {
+          "predicted_growth_pct": 0.2,
+          "realized_growth_pct": 3.8
+        },
+        "Food & Cafe Culture": {
+          "predicted_growth_pct": 24.4,
+          "realized_growth_pct": -8.9
+        },
+        "Tech, Gaming & Study Gear": {
+          "predicted_growth_pct": -3.1,
+          "realized_growth_pct": -11.5
+        },
+        "General Lifestyle": {
+          "predicted_growth_pct": 0.4,
+          "realized_growth_pct": 0.8
+        }
+      }
+    }
+  },
+  "check_2_baselines": {
+    "influencer_intel_full": {
+      "mae": 1262.9,
+      "medae": 176.4,
+      "log_mae": 0.3236,
+      "mdape_pct": 22.12,
+      "wape_pct": 35.71,
+      "log_r2": 0.9085,
+      "spearman_rho": 0.953
+    },
+    "baseline_recent_avg": {
+      "mae": 1418.3,
+      "medae": 200.4,
+      "log_mae": 0.3561,
+      "mdape_pct": 24.21,
+      "wape_pct": 40.11,
+      "log_r2": 0.89,
+      "spearman_rho": 0.9457
+    },
+    "baseline_zeroshot_llm": {
+      "mae": 15772.7,
+      "medae": 1096.0,
+      "log_mae": 1.2492,
+      "mdape_pct": 158.37,
+      "wape_pct": 395.06,
+      "log_r2": 0.0029,
+      "spearman_rho": 0.7827
+    },
+    "real_llm_evaluation_details": {
+      "model_id": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+      "gguf_file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "decoding_config": {
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "seed": 42,
+        "mode": "zero-shot greedy JSON completion from identical pre-publish metadata"
+      },
+      "num_evaluated_holdout_posts": 1048,
+      "num_unique_creators_covered": 524,
+      "numeric_parse_success_rate_pct": 100.0,
+      "recent_5_post_avg_on_same_posts": {
+        "mae": 1615.4,
+        "medae": 196.5,
+        "log_mae": 0.3794,
+        "mdape_pct": 26.0,
+        "wape_pct": 40.46,
+        "log_r2": 0.8835,
+        "spearman_rho": 0.9388
+      },
+      "artifact_file": "artifacts/real_llm_baseline_predictions.json"
+    },
+    "tutorial_and_sponsored_subset": {
+      "n_posts": 1334,
+      "influencer_intel_mdape_pct": 20.88,
+      "recent_avg_mdape_pct": 23.38,
+      "influencer_intel_log_mae": 0.3039,
+      "recent_avg_log_mae": 0.3476
+    },
+    "honest_failure_modes": {
+      "viral_breakout_posts_gt_4x_usual": {
+        "n_posts": 61,
+        "share_of_test_pct": 0.78,
+        "metrics": {
+          "mae": 11883.5,
+          "medae": 2258.4,
+          "log_mae": 1.7667,
+          "mdape_pct": 80.43,
+          "wape_pct": 81.27,
+          "log_r2": -0.071,
+          "spearman_rho": 0.961
+        },
+        "explanation": "Pre-publish metadata cannot foresee external viral reposts or meme breakouts (>4x usual average); predictions systematically under-shoot extreme right-tail viral spikes."
+      }
+    }
+  },
+  "check_3_confidence_calibration": {
+    "target_nominal_coverage_pct": 80.0,
+    "num_test_posts": 7784,
+    "conformal_tau_80": 0.0493,
+    "uncalibrated_80_coverage_pct": 75.6,
+    "calibrated_80_coverage_pct": 79.52,
+    "below_p10_miss_rate_pct": 11.28,
+    "above_p90_surprise_rate_pct": 9.2,
+    "median_interval_width_engagements": 807,
+    "by_follower_tier": {
+      "Micro (<25k followers)": {
+        "n": 3531,
+        "uncalibrated_coverage_pct": 76.21,
+        "calibrated_coverage_pct": 80.29,
+        "median_interval_width": 370
+      },
+      "Mid-Tier (25k\u2013100k)": {
+        "n": 2384,
+        "uncalibrated_coverage_pct": 76.01,
+        "calibrated_coverage_pct": 79.49,
+        "median_interval_width": 997
+      },
+      "Macro (>100k followers)": {
+        "n": 1869,
+        "uncalibrated_coverage_pct": 73.94,
+        "calibrated_coverage_pct": 78.12,
+        "median_interval_width": 5130
+      }
+    },
+    "by_topic": {
+      "Skincare & Sun Care": {
+        "n": 390,
+        "calibrated_coverage_pct": 80.26
+      },
+      "Beauty & Makeup Tutorials": {
+        "n": 733,
+        "calibrated_coverage_pct": 78.31
+      },
+      "Campus & Youth Lifestyle": {
+        "n": 426,
+        "calibrated_coverage_pct": 79.81
+      },
+      "Fitness & Outdoor Sports": {
+        "n": 269,
+        "calibrated_coverage_pct": 82.9
+      },
+      "Travel & Beach Sun": {
+        "n": 473,
+        "calibrated_coverage_pct": 80.13
+      },
+      "Fashion & Streetwear": {
+        "n": 992,
+        "calibrated_coverage_pct": 81.05
+      },
+      "Food & Cafe Culture": {
+        "n": 457,
+        "calibrated_coverage_pct": 76.15
+      },
+      "Tech, Gaming & Study Gear": {
+        "n": 428,
+        "calibrated_coverage_pct": 82.01
+      },
+      "General Lifestyle": {
+        "n": 3616,
+        "calibrated_coverage_pct": 79.04
+      }
+    }
+  },
+  "check_4_portfolio_backtest": {
+    "budget_inr": 1000000,
+    "pricing_note": "Creator fees are simulated via a transparent pre-cutoff follower-power-law rate card (labeled [Simulated]). Post engagements are 100% real realized outcomes on posts >= 2019-01-15.",
+    "flagship_sunscreen_10L": {
+      "spend_it_right_copilot": {
+        "total_spend_inr": 1000000,
+        "num_creators": 9,
+        "total_posts": 12,
+        "predicted_engagements": 87332,
+        "realized_next_k_engagements": 78145,
+        "audit_verified_realized_engagements": 78145,
+        "high_anomaly_realized_engagements": 0,
+        "realized_window_avg_engagements": 83087,
+        "realized_eng_per_1k_inr": 78.14,
+        "audit_verified_eng_per_1k_inr": 78.14,
+        "window_avg_eng_per_1k_inr": 83.09,
+        "creator_outcomes": [
+          {
+            "creator_id": "Creator_A45",
+            "followers_snapshot": 158507,
+            "audit_risk": "low",
+            "posts": 1,
+            "spend_inr": 200000,
+            "predicted_eng": 24574,
+            "p10_eng": 15444,
+            "p90_eng": 42334,
+            "realized_next_k_eng": 5183,
+            "realized_avg_scaled_eng": 13186,
+            "num_future_posts_observed": 3,
+            "error_pct": -78.9
+          },
+          {
+            "creator_id": "Creator_C23",
+            "followers_snapshot": 73732,
+            "audit_risk": "medium",
+            "posts": 1,
+            "spend_inr": 110000,
+            "predicted_eng": 12248,
+            "p10_eng": 8747,
+            "p90_eng": 18565,
+            "realized_next_k_eng": 9972,
+            "realized_avg_scaled_eng": 9063,
+            "num_future_posts_observed": 24,
+            "error_pct": -18.6
+          },
+          {
+            "creator_id": "Creator_B30",
+            "followers_snapshot": 51153,
+            "audit_risk": "low",
+            "posts": 2,
+            "spend_inr": 170000,
+            "predicted_eng": 11081,
+            "p10_eng": 7036,
+            "p90_eng": 18028,
+            "realized_next_k_eng": 17073,
+            "realized_avg_scaled_eng": 12531,
+            "num_future_posts_observed": 8,
+            "error_pct": 54.1
+          },
+          {
+            "creator_id": "Creator_A52",
+            "followers_snapshot": 52319,
+            "audit_risk": "low",
+            "posts": 2,
+            "spend_inr": 170000,
+            "predicted_eng": 11875,
+            "p10_eng": 6663,
+            "p90_eng": 21234,
+            "realized_next_k_eng": 14962,
+            "realized_avg_scaled_eng": 18943,
+            "num_future_posts_observed": 50,
+            "error_pct": 26.0
+          },
+          {
+            "creator_id": "Creator_A99",
+            "followers_snapshot": 32191,
+            "audit_risk": "low",
+            "posts": 2,
+            "spend_inr": 120000,
+            "predicted_eng": 9157,
+            "p10_eng": 6599,
+            "p90_eng": 14744,
+            "realized_next_k_eng": 8460,
+            "realized_avg_scaled_eng": 11496,
+            "num_future_posts_observed": 12,
+            "error_pct": -7.6
+          },
+          {
+            "creator_id": "Creator_D84",
+            "followers_snapshot": 55390,
+            "audit_risk": "low",
+            "posts": 1,
+            "spend_inr": 80000,
+            "predicted_eng": 8574,
+            "p10_eng": 5300,
+            "p90_eng": 14552,
+            "realized_next_k_eng": 13876,
+            "realized_avg_scaled_eng": 9711,
+            "num_future_posts_observed": 3,
+            "error_pct": 61.8
+          },
+          {
+            "creator_id": "Creator_C76",
+            "followers_snapshot": 34878,
+            "audit_risk": "low",
+            "posts": 1,
+            "spend_inr": 65000,
+            "predicted_eng": 3722,
+            "p10_eng": 2574,
+            "p90_eng": 5426,
+            "realized_next_k_eng": 3439,
+            "realized_avg_scaled_eng": 3503,
+            "num_future_posts_observed": 32,
+            "error_pct": -7.6
+          },
+          {
+            "creator_id": "Creator_F21",
+            "followers_snapshot": 22334,
+            "audit_risk": "low",
+            "posts": 1,
+            "spend_inr": 50000,
+            "predicted_eng": 2179,
+            "p10_eng": 1678,
+            "p90_eng": 3302,
+            "realized_next_k_eng": 1095,
+            "realized_avg_scaled_eng": 1031,
+            "num_future_posts_observed": 11,
+            "error_pct": -49.7
+          },
+          {
+            "creator_id": "Creator_C81",
+            "followers_snapshot": 11256,
+            "audit_risk": "medium",
+            "posts": 1,
+            "spend_inr": 35000,
+            "predicted_eng": 3921,
+            "p10_eng": 2452,
+            "p90_eng": 6415,
+            "realized_next_k_eng": 4085,
+            "realized_avg_scaled_eng": 3623,
+            "num_future_posts_observed": 14,
+            "error_pct": 4.2
+          }
+        ]
+      },
+      "most_followed_global": {
+        "total_spend_inr": 1000000,
+        "num_creators": 2,
+        "total_posts": 2,
+        "predicted_engagements": 26152,
+        "realized_next_k_engagements": 23868,
+        "audit_verified_realized_engagements": 23678,
+        "high_anomaly_realized_engagements": 190,
+        "realized_window_avg_engagements": 28983,
+        "realized_eng_per_1k_inr": 23.87,
+        "audit_verified_eng_per_1k_inr": 23.68,
+        "window_avg_eng_per_1k_inr": 28.98,
+        "creator_outcomes": [
+          {
+            "creator_id": "Creator_C27",
+            "followers_snapshot": 1060251,
+            "audit_risk": "medium",
+            "posts": 1,
+            "spend_inr": 980000,
+            "predicted_eng": 25987,
+            "p10_eng": 12777,
+            "p90_eng": 39629,
+            "realized_next_k_eng": 23678,
+            "realized_avg_scaled_eng": 28776,
+            "num_future_posts_observed": 46,
+            "error_pct": -8.9
+          },
+          {
+            "creator_id": "Creator_D05",
+            "followers_snapshot": 5649,
+            "audit_risk": "high",
+            "posts": 1,
+            "spend_inr": 20000,
+            "predicted_eng": 165,
+            "p10_eng": 114,
+            "p90_eng": 224,
+            "realized_next_k_eng": 190,
+            "realized_avg_scaled_eng": 207,
+            "num_future_posts_observed": 12,
+            "error_pct": 15.3
+          }
+        ]
+      },
+      "most_followed_niche": {
+        "total_spend_inr": 1000000,
+        "num_creators": 2,
+        "total_posts": 2,
+        "predicted_engagements": 26152,
+        "realized_next_k_engagements": 23868,
+        "audit_verified_realized_engagements": 23678,
+        "high_anomaly_realized_engagements": 190,
+        "realized_window_avg_engagements": 28983,
+        "realized_eng_per_1k_inr": 23.87,
+        "audit_verified_eng_per_1k_inr": 23.68,
+        "window_avg_eng_per_1k_inr": 28.98,
+        "creator_outcomes": [
+          {
+            "creator_id": "Creator_C27",
+            "followers_snapshot": 1060251,
+            "audit_risk": "medium",
+            "posts": 1,
+            "spend_inr": 980000,
+            "predicted_eng": 25987,
+            "p10_eng": 12777,
+            "p90_eng": 39629,
+            "realized_next_k_eng": 23678,
+            "realized_avg_scaled_eng": 28776,
+            "num_future_posts_observed": 46,
+            "error_pct": -8.9
+          },
+          {
+            "creator_id": "Creator_D05",
+            "followers_snapshot": 5649,
+            "audit_risk": "high",
+            "posts": 1,
+            "spend_inr": 20000,
+            "predicted_eng": 165,
+            "p10_eng": 114,
+            "p90_eng": 224,
+            "realized_next_k_eng": 190,
+            "realized_avg_scaled_eng": 207,
+            "num_future_posts_observed": 12,
+            "error_pct": 15.3
+          }
+        ]
+      },
+      "naive_recent_avg_knapsack": {
+        "total_spend_inr": 1000000,
+        "num_creators": 13,
+        "total_posts": 13,
+        "predicted_engagements": 114204,
+        "realized_next_k_engagements": 98165,
+        "audit_verified_realized_engagements": 62037,
+        "high_anomaly_realized_engagements": 36128,
+        "realized_window_avg_engagements": 115033,
+        "realized_eng_per_1k_inr": 98.17,
+        "audit_verified_eng_per_1k_inr": 62.04,
+        "window_avg_eng_per_1k_inr": 115.03,
+        "creator_outcomes": [
+          {
+            "creator_id": "Creator_D54",
+            "followers_snapshot": 13555,
+            "audit_risk": "high",
+            "posts": 1,
+            "spend_inr": 35000,
+            "predicted_eng": 6545,
+            "p10_eng": 1250,
+            "p90_eng": 9494,
+            "realized_next_k_eng": 23924,
+            "realized_avg_scaled_eng": 25397,
+            "num_future_posts_observed": 11,
+            "error_pct": 265.5
+          },
+          {
+            "creator_id": "Creator_A58",
+            "followers_snapshot": 59336,
+            "audit_risk": "medium",
+            "posts": 1,
+            "spend_inr": 90000,
+            "predicted_eng": 15633,
+            "p10_eng": 6900,
+            "p90_eng": 22878,
+            "realized_next_k_eng": 6989,
+            "realized_avg_scaled_eng": 14575,
+            "num_future_posts_observed": 8,
+            "error_pct": -55.3
+          },
+          {
+            "creator_id": "Creator_C81",
+            "followers_snapshot": 11256,
+            "audit_risk": "medium",
+            "posts": 1,
+            "spend_inr": 35000,
+            "predicted_eng": 4544,
+            "p10_eng": 2452,
+            "p90_eng": 6415,
+            "realized_next_k_eng": 4085,
+            "realized_avg_scaled_eng": 3623,
+            "num_future_posts_observed": 14,
+            "error_pct": -10.1
+          },
+          {
+            "creator_id": "Creator_D84",
+            "followers_snapshot": 55390,
+            "audit_risk": "low",
+            "posts": 1,
+            "spend_inr": 80000,
+            "predicted_eng": 10076,
+            "p10_eng": 5300,
+            "p90_eng": 14552,
+            "realized_next_k_eng": 13876,
+            "realized_avg_scaled_eng": 9711,
+            "num_future_posts_observed": 3,
+            "error_pct": 37.7
+          },
+          {
+            "creator_id": "Creator_C23",
+            "followers_snapshot": 73732,
+            "audit_risk": "medium",
+            "posts": 1,
+            "spend_inr": 110000,
+            "predicted_eng": 13830,
+            "p10_eng": 8747,
+            "p90_eng": 18565,
+            "realized_next_k_eng": 9972,
+            "realized_avg_scaled_eng": 9063,
+            "num_future_posts_observed": 24,
+            "error_pct": -27.9
+          },
+          {
+            "creator_id": "Creator_A45",
+            "followers_snapshot": 158507,
+            "audit_risk": "low",
+            "posts": 1,
+            "spend_inr": 200000,
+            "predicted_eng": 24688,
+            "p10_eng": 15444,
+            "p90_eng": 42334,
+            "realized_next_k_eng": 5183,
+            "realized_avg_scaled_eng": 13186,
+            "num_future_posts_observed": 3,
+            "error_pct": -79.0
+          },
+          {
+            "creator_id": "Creator_C22",
+            "followers_snapshot": 12037,
+            "audit_risk": "medium",
+            "posts": 1,
+            "spend_inr": 30000,
+            "predicted_eng": 3415,
+            "p10_eng": 1243,
+            "p90_eng": 5458,
+            "realized_next_k_eng": 1220,
+            "realized_avg_scaled_eng": 2128,
+            "num_future_posts_observed": 8,
+            "error_pct": -64.3
+          },
+          {
+            "creator_id": "Creator_A99",
+            "followers_snapshot": 32191,
+            "audit_risk": "low",
+            "posts": 1,
+            "spend_inr": 60000,
+            "predicted_eng": 5775,
+            "p10_eng": 3437,
+            "p90_eng": 7679,
+            "realized_next_k_eng": 3492,
+            "realized_avg_scaled_eng": 5748,
+            "num_future_posts_observed": 12,
+            "error_pct": -39.5
+          },
+          {
+            "creator_id": "Creator_A06",
+            "followers_snapshot": 75910,
+            "audit_risk": "high",
+            "posts": 1,
+            "spend_inr": 115000,
+            "predicted_eng": 10577,
+            "p10_eng": 7259,
+            "p90_eng": 16194,
+            "realized_next_k_eng": 10755,
+            "realized_avg_scaled_eng": 11121,
+            "num_future_posts_observed": 8,
+            "error_pct": 1.7
+          },
+          {
+            "creator_id": "Creator_E83",
+            "followers_snapshot": 27308,
+            "audit_risk": "medium",
+            "posts": 1,
+            "spend_inr": 50000,
+            "predicted_eng": 4356,
+            "p10_eng": 1323,
+            "p90_eng": 5657,
+            "realized_next_k_eng": 1537,
+            "realized_avg_scaled_eng": 3557,
+            "num_future_posts_observed": 8,
+            "error_pct": -64.7
+          },
+          {
+            "creator_id": "Creator_B30",
+            "followers_snapshot": 51153,
+            "audit_risk": "low",
+            "posts": 1,
+            "spend_inr": 85000,
+            "predicted_eng": 6965,
+            "p10_eng": 3664,
+            "p90_eng": 9390,
+            "realized_next_k_eng": 8020,
+            "realized_avg_scaled_eng": 6266,
+            "num_future_posts_observed": 8,
+            "error_pct": 15.1
+          },
+          {
+            "creator_id": "Creator_A52",
+            "followers_snapshot": 52319,
+            "audit_risk": "low",
+            "posts": 1,
+            "spend_inr": 85000,
+            "predicted_eng": 6568,
+            "p10_eng": 3470,
+            "p90_eng": 11059,
+            "realized_next_k_eng": 7663,
+            "realized_avg_scaled_eng": 9472,
+            "num_future_posts_observed": 50,
+            "error_pct": 16.7
+          },
+          {
+            "creator_id": "Creator_C86",
+            "followers_snapshot": 7410,
+            "audit_risk": "high",
+            "posts": 1,
+            "spend_inr": 25000,
+            "predicted_eng": 1231,
+            "p10_eng": 649,
+            "p90_eng": 1770,
+            "realized_next_k_eng": 1449,
+            "realized_avg_scaled_eng": 1186,
+            "num_future_posts_observed": 5,
+            "error_pct": 17.7
+          }
+        ]
+      },
+      "realized_lift_vs_global_most_followed_pct": 227.4,
+      "realized_lift_vs_niche_most_followed_pct": 227.4,
+      "roi_per_1k_lift_vs_global_pct": 227.4,
+      "worst_individual_creator_miss": {
+        "creator_id": "Creator_A45",
+        "followers_snapshot": 158507,
+        "audit_risk": "low",
+        "posts": 1,
+        "spend_inr": 200000,
+        "predicted_eng": 24574,
+        "p10_eng": 15444,
+        "p90_eng": 42334,
+        "realized_next_k_eng": 5183,
+        "realized_avg_scaled_eng": 13186,
+        "num_future_posts_observed": 3,
+        "error_pct": -78.9
+      },
+      "best_individual_creator_hit": {
+        "creator_id": "Creator_D84",
+        "followers_snapshot": 55390,
+        "audit_risk": "low",
+        "posts": 1,
+        "spend_inr": 80000,
+        "predicted_eng": 8574,
+        "p10_eng": 5300,
+        "p90_eng": 14552,
+        "realized_next_k_eng": 13876,
+        "realized_avg_scaled_eng": 9711,
+        "num_future_posts_observed": 3,
+        "error_pct": 61.8
+      }
+    },
+    "multi_campaign_10L_benchmark": [
+      {
+        "campaign": "College Sunscreen Launch (\u20b910L)",
+        "copilot_realized_eng": 78145,
+        "copilot_eng_per_1k": 78.14,
+        "most_followed_niche_realized_eng": 23868,
+        "most_followed_niche_eng_per_1k": 23.87,
+        "roi_lift_vs_most_followed_pct": 227.4
+      },
+      {
+        "campaign": "Outdoor Gym & Hydration Launch (\u20b910L)",
+        "copilot_realized_eng": 73248,
+        "copilot_eng_per_1k": 73.25,
+        "most_followed_niche_realized_eng": 23868,
+        "most_followed_niche_eng_per_1k": 23.87,
+        "roi_lift_vs_most_followed_pct": 206.9
+      },
+      {
+        "campaign": "University Study & Tech App (\u20b910L)",
+        "copilot_realized_eng": 71164,
+        "copilot_eng_per_1k": 71.16,
+        "most_followed_niche_realized_eng": 22612,
+        "most_followed_niche_eng_per_1k": 22.61,
+        "roi_lift_vs_most_followed_pct": 214.7
+      },
+      {
+        "campaign": "Vegan Matcha & Cafe Snack (\u20b910L)",
+        "copilot_realized_eng": 74250,
+        "copilot_eng_per_1k": 74.25,
+        "most_followed_niche_realized_eng": 65248,
+        "most_followed_niche_eng_per_1k": 65.25,
+        "roi_lift_vs_most_followed_pct": 13.8
+      },
+      {
+        "campaign": "Summer Streetwear & Sunglasses (\u20b910L)",
+        "copilot_realized_eng": 82154,
+        "copilot_eng_per_1k": 82.15,
+        "most_followed_niche_realized_eng": 23868,
+        "most_followed_niche_eng_per_1k": 23.87,
+        "roi_lift_vs_most_followed_pct": 244.2
+      }
+    ],
+    "dynamic_plan_sensitivity_check": {
+      "perturbed_creator": "Creator_A45",
+      "perturbation_factor": 0.45,
+      "original_roster": [
+        [
+          "Creator_A45",
+          1
+        ],
+        [
+          "Creator_C23",
+          1
+        ],
+        [
+          "Creator_B30",
+          2
+        ],
+        [
+          "Creator_A52",
+          2
+        ],
+        [
+          "Creator_A99",
+          2
+        ],
+        [
+          "Creator_D84",
+          1
+        ],
+        [
+          "Creator_C76",
+          1
+        ],
+        [
+          "Creator_F21",
+          1
+        ],
+        [
+          "Creator_C81",
+          1
+        ]
+      ],
+      "reoptimized_roster": [
+        [
+          "Creator_C23",
+          1
+        ],
+        [
+          "Creator_B30",
+          2
+        ],
+        [
+          "Creator_A52",
+          2
+        ],
+        [
+          "Creator_A99",
+          2
+        ],
+        [
+          "Creator_C63",
+          1
+        ],
+        [
+          "Creator_D84",
+          1
+        ],
+        [
+          "Creator_C76",
+          1
+        ],
+        [
+          "Creator_D41",
+          1
+        ],
+        [
+          "Creator_C81",
+          1
+        ]
+      ],
+      "plan_changed_dynamically": true
+    }
+  }
+}
