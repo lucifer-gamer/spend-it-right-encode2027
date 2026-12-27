@@ -1,7 +1,9 @@
 # Spend It Right — AI-Native Creator Campaign Planning Co-Pilot
 
 **EnCode 2027: Code To Innovate (UDGAM '27 · IIT Guwahati × Live2.ai)**  
-**Team:** `LOSERS` (`U47K1O9G`) · Vaibhav Rastogi, Devam Burhan, Vipul Agarwal, Meenal Jain (IIT Ropar)
+**Team:** `LOSERS` (`U47K1O9G`) · Vaibhav Rastogi, Devam Burhan, Vipul Agarwal, Meenal Jain (IIT Ropar)  
+**Live Interactive Web Prototype (Zero Cold-Start):** https://lucifer-gamer.github.io/spend-it-right-encode2027/  
+**GitHub Repository:** https://github.com/lucifer-gamer/spend-it-right-encode2027
 
 > *"What would planning a creator campaign look like if a brand could simply say what it wants, and AI worked out who to back, how much to spend, and what to expect?"*
 
