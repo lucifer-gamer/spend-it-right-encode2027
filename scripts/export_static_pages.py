@@ -7,13 +7,17 @@ at zero latency with 100% mathematical parity with `python app.py`!
 import json
 import os
 import shutil
+import sys
 import joblib
 import numpy as np
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
 
 from spend_it_right.features import ANCHOR_FEATURE_INDEX, FEATURE_NAMES_FULL, TOPICS, compose_post_semantic_text
 from spend_it_right.planner import CampaignPlanner
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS_DIR = os.path.join(BASE_DIR, "docs")
 
 
